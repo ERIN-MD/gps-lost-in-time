@@ -1,0 +1,133 @@
+<!-- DRAFT COPY - rewrite in your own words before submitting -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Microsecond Late — where does your phone think you are?</title>
+  <meta name="description" content="A playable post: your phone's clock is wrong by one millionth of a second. Guess where the map puts you, then break GPS yourself.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#clock">Skip to the controls</a>
+
+  <header class="hero">
+    <p class="eyebrow">a playable post · no lecture, promise</p>
+    <h1>Your phone's clock is wrong by <em>one millionth</em> of a second.</h1>
+    <p class="hook">Where does the map put you?</p>
+    <div class="predict-row" role="group" aria-label="Make your prediction">
+      <button class="predict-btn" data-predict="street">Same street, basically</button>
+      <button class="predict-btn" data-predict="neighbourhood">Next neighbourhood</button>
+      <button class="predict-btn" data-predict="city">Another city?!</button>
+    </div>
+    <div id="big-reveal" class="big-reveal" hidden>
+      <p class="big-number"><span id="big-number">300</span> m</p>
+      <p id="predict-result" class="result" aria-live="polite"></p>
+      <p class="one-liner">Satellites don't send your location. They send the <strong>time</strong> — and light covers ~300 metres in that one microsecond. Your dot just teleported. Watch it. ↓</p>
+      <button id="to-clock-btn" class="cta">Now break it yourself →</button>
+    </div>
+    <p class="skip-row"><button id="skip-sandbox" class="linklike">impatient? jump straight to the sandbox</button></p>
+  </header>
+
+  <main class="layout">
+    <aside class="map-panel" aria-label="Map">
+      <div id="map-wrap">
+        <canvas id="plan" width="1120" height="840" tabindex="0"
+          aria-label="Paper map. Teal pin is really you; red dot is where your phone thinks you are. Drag on the map to move yourself."></canvas>
+        <div class="compass" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#1a2a3a" stroke-width="2"/><path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="#d64524"/><text x="50" y="58" text-anchor="middle" fill="#f4ead8" font-family="monospace" font-size="26" font-weight="bold">N</text></svg>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw sw-you"></i> really you</span>
+        <span><i class="sw sw-dot"></i> your dot (phone's guess)</span>
+        <span><i class="sw sw-sat"></i> satellite</span>
+      </div>
+      <div class="readouts">
+        <div>dot is off by <strong id="error-m">0 m</strong></div>
+        <div>clock error <strong id="drift-readout">0.0 µs</strong></div>
+        <div>satellites <strong id="sat-count">3</strong></div>
+        <div>fix <strong id="fix-quality">—</strong></div>
+      </div>
+      <p class="map-note">Simplified city-scale model — but the clock math is real: light ≈ 299.8 m per microsecond.</p>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </aside>
+
+    <section class="flow">
+      <article id="clock" class="card" hidden>
+        <p class="step">1 · touch it</p>
+        <h2>Break your own clock</h2>
+        <p>Drag. Every microsecond you add throws your dot ~300 m. Your delivery driver is watching that dot.</p>
+        <label for="drift">your clock is off by <output id="drift-out">0.0</output> µs
+          <span class="muted">(= <span id="drift-meters">0</span> m of light-travel)</span></label>
+        <input type="range" id="drift" min="-10" max="10" step="0.1" value="0">
+        <div class="chip-row" role="group" aria-label="Drift presets">
+          <button class="chip drift-chip" data-drift="0">perfect clock</button>
+          <button class="chip drift-chip" data-drift="1">1 µs</button>
+          <button class="chip drift-chip" data-drift="3">3 µs</button>
+          <button class="chip drift-chip" data-drift="-6">−6 µs</button>
+        </div>
+        <p id="driver-line" class="result" aria-live="polite">Driver: “I'm outside.” (He is. For now.)</p>
+      </article>
+
+      <article id="fourth" class="card" hidden>
+        <p class="step">2 · the trick</p>
+        <h2>Three satellites can't save you. Four can.</h2>
+        <p>Three distance-circles pin a spot — but they all trust your broken clock. A fourth satellite lets the phone solve for its <em>own</em> clock error too. Flip it and watch the dot snap home.</p>
+        <div class="segmented" role="group" aria-label="Satellite count">
+          <button id="sat3-btn" aria-pressed="true">3 satellites</button>
+          <button id="sat4-btn" aria-pressed="false">+ 4th satellite</button>
+        </div>
+        <p id="sat-result" class="result" aria-live="polite">Still trusting your clock…</p>
+      </article>
+
+      <article id="einstein" class="card aha" hidden>
+        <p class="step">3 · the aha</p>
+        <h2>Einstein is in your pocket</h2>
+        <p>The satellites carry atomic clocks — but orbit makes them tick fast: weaker gravity speeds them up (~+45 µs/day), their speed slows them down (~−7 µs/day). Net: <strong>+38 µs every day</strong>. Engineers pre-correct for relativity before launch.</p>
+        <p>What if they didn't? Turn the correction off and drag the days.</p>
+        <button id="einstein-toggle" class="cta danger" aria-pressed="false">Turn Einstein OFF</button>
+        <label for="days">days without correction: <output id="days-out">1</output></label>
+        <input type="range" id="days" min="0" max="7" step="0.25" value="1">
+        <p class="big-number small"><span id="einstein-big">0</span></p>
+        <p id="einstein-result" class="result" aria-live="polite">Correction on. Your dot behaves.</p>
+        <p class="muted tiny">Simplified: 38 µs/day × speed of light ≈ 11 km/day of ranging error. Real receivers absorb part of a shared offset — the system would still fall apart fast.</p>
+      </article>
+
+      <article id="challenge" class="card" hidden>
+        <p class="step">4 · challenge</p>
+        <h2>Land the dot within 50 m</h2>
+        <p>Pick a bad day. Fix it however you like — clock slider, fourth satellite — then check.</p>
+        <div class="chip-row" role="group" aria-label="Scenarios">
+          <button class="chip scenario-btn" data-scenario="1">calm morning</button>
+          <button class="chip scenario-btn" data-scenario="2">cheap phone clock</button>
+          <button class="chip scenario-btn" data-scenario="3">storm of drift</button>
+        </div>
+        <button id="check-btn" class="cta">Check my dot</button>
+        <p id="challenge-result" class="result" aria-live="polite"></p>
+        <p id="score" class="score"></p>
+      </article>
+
+      <article id="sandbox" class="card" hidden>
+        <p class="step">5 · sandbox</p>
+        <h2>Your turn. Break everything.</h2>
+        <p>Drag yourself around the map. Starve the phone of satellites. Melt its clock. See what survives.</p>
+        <label for="sb-drift">clock error <output id="sb-drift-out">0</output> µs</label>
+        <input type="range" id="sb-drift" min="-50" max="50" step="0.5" value="0">
+        <label for="sb-sats">satellites <output id="sb-sats-out">3</output></label>
+        <input type="range" id="sb-sats" min="1" max="6" step="1" value="3">
+        <label for="sb-x">you, east–west <output id="sb-x-out">62</output>%</label>
+        <input type="range" id="sb-x" min="2" max="98" step="1" value="62">
+        <label for="sb-y">you, north–south <output id="sb-y-out">58</output>%</label>
+        <input type="range" id="sb-y" min="2" max="98" step="1" value="58">
+        <button id="reset-btn" class="chip">reset the world</button>
+        <p id="sb-readout" class="result" aria-live="polite"></p>
+        <p class="takeaway">GPS isn't a location system. It's a clock system — location is just what falls out.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>DRAFT COPY — rewrite in your own words before submitting · simplified model, real light-speed math</footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
